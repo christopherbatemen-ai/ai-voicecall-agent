@@ -24,6 +24,15 @@ function FitBounds({ complaints }: { complaints: Complaint[] }) {
   return null;
 }
 
+const resolvePhotoUrl = (path?: string) => {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
+    return path;
+  }
+  const api = import.meta.env.VITE_API_URL || '';
+  return `${api}${path}`;
+};
+
 export default function AdminDashboard() {
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,7 +83,7 @@ export default function AdminDashboard() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-serif text-slate-800 dark:text-white mb-2">Government Admin Dashboard</h1>
-          <p className="text-stone-500 dark:text-gray-400">Manage, track, and resolve civic complaints across Mandya.</p>
+          <p className="text-stone-500 dark:text-gray-400">Manage, track, and resolve agricultural advisory requests across Mandya.</p>
         </div>
 
         {/* Stats Row */}
@@ -207,10 +216,10 @@ export default function AdminDashboard() {
                             <motion.div 
                               layoutId={`image-admin-${c.id}`}
                               className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 cursor-pointer border border-stone-200 dark:border-white/10"
-                              onClick={() => setSelectedImage(`${import.meta.env.VITE_API_URL}${c.photoPath}`)}
+                              onClick={() => setSelectedImage(resolvePhotoUrl(c.photoPath))}
                             >
                               <motion.img 
-                                src={`${import.meta.env.VITE_API_URL}${c.photoPath}`} 
+                                src={resolvePhotoUrl(c.photoPath)} 
                                 alt="Issue thumbnail"
                                 className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
                               />
@@ -290,7 +299,7 @@ export default function AdminDashboard() {
               <motion.img 
                 src={selectedImage} 
                 alt="Enlarged issue" 
-                layoutId={`image-admin-${complaints.find(c => `${import.meta.env.VITE_API_URL}${c.photoPath}` === selectedImage)?.id}`}
+                layoutId={`image-admin-${complaints.find(c => resolvePhotoUrl(c.photoPath) === selectedImage)?.id}`}
                 className="w-full h-full object-contain max-h-[90vh]"
               />
             </motion.div>

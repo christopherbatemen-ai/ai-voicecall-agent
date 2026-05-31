@@ -1,256 +1,96 @@
-# Clarion Health Website - Technical Specification
+# Raithamithra Technical Specification
 
-## 1. Tech Stack Overview
+## 1. Product Summary
 
-| Category | Technology |
-|----------|------------|
-| Framework | React 18 + TypeScript |
-| Build Tool | Vite |
-| Styling | Tailwind CSS 3.4 |
-| UI Components | shadcn/ui |
-| Animation | Framer Motion |
-| Icons | Lucide React |
-| Fonts | Google Fonts (Playfair Display, Inter) |
+Raithamithra KisaanVani is a farmer support platform for Mandya, Karnataka. The project provides a web portal for farmer services and a WhatsApp backend for conversational crop, subsidy, mandi, weather, and scheme assistance.
 
-## 2. Tailwind Configuration Guide
+## 2. Tech Stack
 
-### Color Extensions
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite |
+| Styling | Tailwind CSS, Radix UI, shadcn-style components |
+| Motion | Framer Motion |
+| Maps | Leaflet, React Leaflet |
+| Charts | Recharts |
+| Backend | Node.js, Express |
+| Messaging | Twilio WhatsApp webhooks |
+| Optional AI | Ollama with `gemma2:2b` |
+| Demo Data | Browser localStorage seeded from `app/src/lib/api.ts` |
+| Frontend Deploy | Netlify via `netlify.toml` |
 
-```javascript
-// tailwind.config.js colors extension
-colors: {
-  background: '#F8F6F2',
-  foreground: '#2D2A26',
-  primary: {
-    DEFAULT: '#2D2A26',
-    foreground: '#FFFFFF',
-  },
-  secondary: {
-    DEFAULT: '#6B6560',
-    foreground: '#FFFFFF',
-  },
-  accent: {
-    DEFAULT: '#C4A574',
-    foreground: '#2D2A26',
-  },
-  muted: {
-    DEFAULT: '#E5E2DD',
-    foreground: '#6B6560',
-  },
-  card: {
-    DEFAULT: '#FFFFFF',
-    foreground: '#2D2A26',
-  },
-  border: '#E5E2DD',
-  teal: {
-    light: '#7ECDC0',
-    DEFAULT: '#5BB3A4',
-    dark: '#4A9B8E',
-  },
+## 3. Repository Layout
+
+```text
+.
+├── app/                 # React/Vite frontend
+├── whatsapp-backend/    # Express backend for WhatsApp and AI advisory
+├── README.md            # Setup and handoff guide
+├── ROADMAP.md           # Client delivery roadmap
+├── GEMINI.md            # AI agent context
+├── netlify.toml         # Frontend deployment config
+└── package.json         # Root setup scripts
+```
+
+## 4. Runtime Requirements
+
+- Node.js 20 or newer.
+- npm 10 or newer.
+- Optional: Ollama for dynamic local AI.
+- Optional: ngrok for Twilio sandbox webhook testing.
+- Optional: Twilio account for WhatsApp sandbox or production sender.
+
+## 5. Root Automation
+
+The root `package.json` includes:
+
+```json
+{
+  "postinstall": "npm run install:all",
+  "install:all": "npm install --prefix app && npm install --prefix whatsapp-backend"
 }
 ```
 
-### Font Extensions
+This allows Antigravity or another development environment to run `npm install` once from the project root and download the essential packages for the full project.
 
-```javascript
-// tailwind.config.js fontFamily extension
-fontFamily: {
-  serif: ['Playfair Display', 'Georgia', 'serif'],
-  sans: ['Inter', 'system-ui', 'sans-serif'],
-}
-```
-
-## 3. Component Inventory
-
-### Shadcn/UI Components (Pre-installed)
-
-| Component | Usage | Customization |
-|-----------|-------|---------------|
-| Button | CTAs, nav buttons | Custom rounded-full, sizes |
-| DropdownMenu | "By Specialty" nav | Custom styling |
-| Card | Feature cards | Remove shadow, add border |
-| Badge | Specialty pills | Dark bg, white text |
-| Separator | Section dividers | Muted color |
-
-### Custom Components
-
-| Component | Props | Description |
-|-----------|-------|-------------|
-| `Navbar` | `scrolled: boolean` | Fixed nav with scroll effect |
-| `HeroSection` | none | Two-column hero with waveform |
-| `TrustedBy` | `logos: Logo[]` | Logo row section |
-| `FeatureCard` | `icon, title, description` | Individual feature card |
-| `FeaturesSection` | none | 2x2 feature grid |
-| `SpecialtyPill` | `name, href` | Clickable specialty badge |
-| `SpecialtiesSection` | none | Horizontal scrolling specialties |
-| `StepCard` | `number, title, description` | How it works step |
-| `HowItWorksSection` | none | 3-step process |
-| `CTASection` | none | Final call-to-action |
-| `Footer` | none | Multi-column footer |
-| `AudioWaveform` | none | Animated waveform visual |
-
-## 4. Animation Implementation Plan
-
-| Interaction Name | Tech Choice | Implementation Logic |
-|------------------|-------------|---------------------|
-| Page Load | Framer Motion | `staggerChildren: 0.1` on container, `y: 20→0, opacity: 0→1` on children |
-| Navbar Scroll | React State + CSS | `useScroll` hook toggles `scrolled` class for bg/shadow |
-| Hero Text Reveal | Framer Motion | `variants` with stagger, each line delays 0.1s |
-| Audio Waveform Pulse | CSS Animation | `@keyframes pulse` with varying delays per bar |
-| Section Fade In | Framer Motion | `whileInView` with `y: 40→0, opacity: 0→1` |
-| Card Stagger | Framer Motion | Parent `staggerChildren: 0.15`, children fade up |
-| Button Hover | Tailwind + Framer | `whileHover: { scale: 1.02 }`, Tailwind for colors |
-| Card Hover | Framer Motion | `whileHover: { y: -4 }` |
-| Link Underline | CSS | `::after` pseudo-element width animation |
-| Dropdown Open | Framer Motion | `AnimatePresence` with fade + slide |
-| Specialty Scroll | CSS/Framer | Horizontal scroll with snap or auto-scroll |
-
-### Animation Timing Specs
-
-```javascript
-// Standard easing curves
-const easeOut = [0.4, 0, 0.2, 1];
-const easeSpring = [0.34, 1.56, 0.64, 1];
-
-// Durations
-const microDuration = 0.2;      // 200ms - hovers, micro-interactions
-const standardDuration = 0.3;   // 300ms - transitions
-const scrollDuration = 0.6;     // 600ms - scroll reveals
-const pageLoadDuration = 0.8;   // 800ms - page load sequence
-
-// Stagger delays
-const textStagger = 0.1;        // 100ms between text lines
-const cardStagger = 0.15;       // 150ms between cards
-```
-
-## 5. Project File Structure
-
-```
-/mnt/okcomputer/output/app/
-├── public/
-│   └── images/
-│       └── hero-waveform.jpg    # Generated hero image
-├── src/
-│   ├── components/
-│   │   ├── ui/                  # shadcn/ui components
-│   │   │   ├── button.tsx
-│   │   │   ├── dropdown-menu.tsx
-│   │   │   ├── card.tsx
-│   │   │   ├── badge.tsx
-│   │   │   └── separator.tsx
-│   │   ├── Navbar.tsx
-│   │   ├── AudioWaveform.tsx
-│   │   ├── FeatureCard.tsx
-│   │   ├── SpecialtyPill.tsx
-│   │   ├── StepCard.tsx
-│   │   └── LogoItem.tsx
-│   ├── sections/
-│   │   ├── HeroSection.tsx
-│   │   ├── TrustedBySection.tsx
-│   │   ├── FeaturesSection.tsx
-│   │   ├── SpecialtiesSection.tsx
-│   │   ├── HowItWorksSection.tsx
-│   │   ├── CTASection.tsx
-│   │   └── Footer.tsx
-│   ├── hooks/
-│   │   └── useScrollPosition.ts
-│   ├── lib/
-│   │   └── utils.ts
-│   ├── App.tsx
-│   ├── main.tsx
-│   └── index.css
-├── index.html
-├── tailwind.config.js
-├── vite.config.ts
-└── package.json
-```
-
-## 6. Package Installation List
+## 6. Main Commands
 
 ```bash
-# Animation library
-npm install framer-motion
-
-# Icons
-npm install lucide-react
-
-# Utility
-npm install clsx tailwind-merge
+npm install      # Install all project dependencies
+npm run dev      # Start frontend on localhost:5173
+npm run backend  # Start WhatsApp backend
+npm run build    # Build frontend
+npm run lint     # Run frontend linting
 ```
 
-## 7. Key Implementation Notes
+## 7. Frontend Modules
 
-### Navbar Scroll Effect
-```typescript
-// useScrollPosition hook
-const [scrolled, setScrolled] = useState(false);
+- `app/src/pages/ComplaintPortal.tsx`: Farmer issue/advisory submission flow.
+- `app/src/pages/AIHelpDesk.tsx`: In-app AI assistant experience.
+- `app/src/pages/CommunityFeed.tsx`: Public issue feed.
+- `app/src/pages/MapPage.tsx`: Location-based issue visualization.
+- `app/src/pages/DepartmentDirectory.tsx`: Department contacts and services.
+- `app/src/pages/CitizenDashboard.tsx`: Farmer dashboard.
+- `app/src/pages/AdminDashboard.tsx`: Department/admin concept dashboard.
+- `app/src/lib/api.ts`: Seeded local data API.
+- `app/src/lib/translations.ts`: Multilingual UI content.
 
-useEffect(() => {
-  const handleScroll = () => {
-    setScrolled(window.scrollY > 20);
-  };
-  window.addEventListener('scroll', handleScroll);
-  return () => window.removeEventListener('scroll', handleScroll);
-}, []);
-```
+## 8. Backend Modules
 
-### Framer Motion Variants
-```typescript
-// Container variant for stagger
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-};
+- `whatsapp-backend/index.js`: Express server, Twilio webhook, language handling, fallback advisory database, OTP helpers, and Ollama integration.
+- `whatsapp-backend/.env.example`: Safe environment variable template.
+- `whatsapp-backend/TWILIO_SETUP.md`: Twilio sandbox setup guide.
 
-// Item variant for fade up
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: [0.4, 0, 0.2, 1],
-    },
-  },
-};
-```
+## 9. Production Readiness Notes
 
-### Audio Waveform CSS Animation
-```css
-@keyframes waveform {
-  0%, 100% { transform: scaleY(0.5); }
-  50% { transform: scaleY(1); }
-}
+The current frontend is demo-ready and local-first. Before public launch, add:
 
-.waveform-bar {
-  animation: waveform 1.2s ease-in-out infinite;
-}
+- Persistent database and user authentication.
+- Secure file upload storage.
+- Role-based department workflows.
+- Production WhatsApp Business sender approval.
+- Persistent chat session storage.
+- Live mandi price, weather, and scheme data integrations.
+- Monitoring, logging, backups, and deployment rollback process.
 
-.waveform-bar:nth-child(odd) {
-  animation-delay: 0.1s;
-}
-```
-
-## 8. Responsive Breakpoints
-
-| Breakpoint | Width | Layout Changes |
-|------------|-------|----------------|
-| Mobile | < 640px | Single column, stacked sections |
-| Tablet | 640-1024px | 2 columns where applicable |
-| Desktop | > 1024px | Full layout as designed |
-
-## 9. Accessibility Considerations
-
-- All interactive elements keyboard accessible
-- Proper heading hierarchy (h1 → h2 → h3)
-- Alt text for images
-- Focus visible states
-- Reduced motion support via `prefers-reduced-motion`
-- Sufficient color contrast (WCAG AA)
+See `ROADMAP.md` for the client-facing phased plan.

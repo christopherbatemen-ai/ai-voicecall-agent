@@ -1,22 +1,22 @@
-# 🤖 NagaraVaani (Puttanaiha Foundation) - GEMINI.md
+# Raithamithra KisaanVani - GEMINI.md
 
-This document provides foundational context and instructions for AI agents working on the NagaraVaani project. NagaraVaani is a full-stack agentic platform designed as a citizen complaint portal and AI helpdesk for Mandya, Karnataka.
+This document provides foundational context and instructions for AI agents working on Raithamithra KisaanVani. Raithamithra is a farmer assistance platform and AI helpdesk for Mandya, Karnataka.
 
 ## 🌟 Project Overview
 
-NagaraVaani (City Voice) bridges the gap between citizens and local government through a modern, real-time platform. It features a premium React-based frontend and a robust Node.js backend with local AI integration.
+Raithamithra bridges the gap between farmers, agricultural departments, market information, and local support services through a modern React frontend and a WhatsApp-ready Node.js backend.
 
 ### Core Technologies
 - **Frontend**: React 19, Vite, TypeScript, Tailwind CSS, Framer Motion, Radix UI, Lucide Icons, Leaflet (Maps).
-- **Backend**: Node.js, Express.js (ES Modules), Better-SQLite3 (Local DB), Supabase (Cloud Storage), Multer (File Uploads).
-- **AI/Communication**: Gemma 2B via Ollama (Local AI), WhatsApp-Web.js, Twilio.
+- **Backend**: Node.js, Express.js, Twilio webhooks.
+- **AI/Communication**: `gemma2:2b` via Ollama when available, with fallback advisory responses.
 
 ### Key Features
-- **Complaint Portal**: Citizens can report issues with photo uploads and geolocation.
-- **AI HelpDesk**: Local AI model (Gemma 2B) for Q&A, translation (English/Kannada), and FAQ.
-- **Community Feed**: Real-time view of reported issues and their status.
-- **Admin Dashboard**: For department-level management and status updates.
-- **WhatsApp Integration**: Report issues or ask questions via WhatsApp.
+- **Farmer Portal**: Farmers can review crop issues, department support, complaint/advisory flows, and dashboards.
+- **AI HelpDesk**: Local-first Q&A for subsidies, crops, mandi prices, weather, and scheme links in English, Kannada, and Hindi.
+- **Community Feed**: Public view of crop and farmer issues with priority signals.
+- **Admin Dashboard**: Department-level management concepts and status visibility.
+- **WhatsApp Integration**: Farmers can ask questions via Twilio WhatsApp webhooks.
 
 ---
 
@@ -72,17 +72,23 @@ NagaraVaani features a premium, modern UI designed with a "Heritage Tech" aesthe
 
 ---
 
-## 🚀 Building and Running
+## Building and Running
 
 ### Prerequisites
-- **Node.js**: v18 or higher.
-- **Ollama**: Required for local AI functionality (`ollama run gemma:2b`).
-- **SQLite**: Local database (`nagaravaani.db`).
+- **Node.js**: v20 or higher.
+- **Ollama**: Optional for local AI functionality (`ollama pull gemma2:2b`).
+- **Twilio**: Optional for WhatsApp sandbox testing.
 
 ### Commands
 
 #### Root Directory
-There are no global scripts; manage the frontend and backend separately.
+Run root setup first. This installs both frontend and backend dependencies and is designed for Antigravity imports.
+
+```bash
+npm install
+npm run dev
+npm run backend
+```
 
 #### Frontend (`app/`)
 ```bash
@@ -93,12 +99,11 @@ npm run build   # Build for production
 npm run lint    # Run ESLint
 ```
 
-#### Backend (`backend/`)
+#### WhatsApp Backend (`whatsapp-backend/`)
 ```bash
-cd backend
+cd whatsapp-backend
 npm install     # Install dependencies
-npm run dev     # Start server with watch mode (http://localhost:3000)
-npm run start   # Start production server
+npm start       # Start server (http://localhost:5005 when PORT=5005)
 ```
 
 ---
@@ -110,11 +115,7 @@ npm run start   # Start production server
   - `src/sections/`: High-level landing page sections.
   - `src/pages/`: Main application routes (Map, Feed, Portal, AI, etc.).
   - `src/lib/`: Utilities and translations.
-- `backend/`: Express.js server.
-  - `routes/`: API endpoints for AI, complaints, departments, and users.
-  - `uploads/`: Local storage for complaint photos.
-  - `nagaravaani.db`: SQLite database file.
-  - `server.js`: Main entry point.
+- `whatsapp-backend/`: Express.js server for Twilio WhatsApp, voice helpers, fallback advisory data, OTP helpers, and Ollama integration.
 
 ---
 
@@ -123,9 +124,9 @@ npm run start   # Start production server
 - **Frontend Styling**: Use Tailwind CSS for styling. For animations, prefer Framer Motion.
 - **Components**: Follow the `shadcn/ui` pattern. Keep components surgical and modular.
 - **Types**: Use TypeScript for all frontend code. Ensure Zod schemas match the backend expectations.
-- **Backend**: Use ES Modules (`import`/`export`). Maintain the "Zero-cost stack" philosophy where possible.
-- **AI Interactions**: All AI logic should ideally route through the backend `aiRouter` to leverage the local Ollama instance.
-- **Local First**: The project is optimized for local execution (M2 Air target) but uses Supabase for cloud-ready features.
+- **Backend**: Current WhatsApp backend uses CommonJS. Keep new backend edits consistent unless migrating the whole service intentionally.
+- **AI Interactions**: Prefer the backend Ollama helper and fallback data pattern for farmer-facing answers.
+- **Local First**: The frontend is currently demo-ready with local seeded data. Production persistence is covered in `ROADMAP.md`.
 
 ## 📝 Note on AI Support
 When responding to queries or assisting with code, prioritize the **Premium UI/UX** aesthetic (glassmorphism, smooth transitions) and ensure **Mandya-specific** context (latitude: 12.5218, longitude: 76.8951) is maintained for mapping features.

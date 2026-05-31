@@ -2,24 +2,24 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
 const productLinks = [
-  { name: 'Live Civic Feed', href: '/feed', isRoute: true },
-  { name: 'Report Issue', href: '/raise', isRoute: true },
-  { name: 'Directory', href: '/departments', isRoute: true },
+  { name: 'AgriTalk Feed', href: '/feed', isRoute: true },
+  { name: 'Crop Advisor', href: '/raise', isRoute: true },
+  { name: 'Schemes & Mandis', href: '/departments', isRoute: true },
 ];
 
 const specialtyLinks = [
-  { name: 'Roads & Potholes', href: '#' },
-  { name: 'Water & Supply', href: '#' },
-  { name: 'Power Outages', href: '#' },
-  { name: 'Drainage Issues', href: '#' },
-  { name: 'Public Health', href: '#' },
+  { name: 'Paddy & Rice', href: '#' },
+  { name: 'Ragi & Millets', href: '#' },
+  { name: 'Sugarcane', href: '#' },
+  { name: 'Maize & Pulses', href: '#' },
+  { name: 'Horticulture', href: '#' },
 ];
 
 const companyLinks = [
-  { name: 'Citizen Dashboard', href: '#dashboard' },
-  { name: 'AI Hub / Q&A', href: '#ai' },
+  { name: 'Farmer Dashboard', href: '#dashboard' },
+  { name: 'KisaanVani', href: '#ai' },
   { name: 'Contact Us', href: '#contact' },
-  { name: 'About Mandya', href: '#' },
+  { name: 'About Raithamithra', href: '#' },
 ];
 
   export function Footer() {
@@ -63,22 +63,22 @@ const companyLinks = [
                   strokeLinecap="round"
                 />
               </svg>
-              <span className="text-xl font-bold text-charcoal dark:text-white">NagaraVaani (ನಗರ ವಾಣಿ)</span>
+              <span className="text-xl font-bold text-charcoal dark:text-white">Raithamithra (ರೈತಮಿತ್ರ)</span>
             </a>
             <p className="text-sm text-charcoal/80 dark:text-gray-400 font-medium mb-4">
-              © 2026 NagaraVaani Mandya.
+              © 2026 Raithamithra Karnataka.
             </p>
             <a
-              href="mailto:support@nagaravaani.in"
+              href="mailto:support@raithamithra.in"
               className="text-sm font-medium text-charcoal/80 dark:text-gray-400 hover:text-charcoal dark:hover:text-white transition-colors link-underline"
             >
-              support@nagaravaani.in
+              support@raithamithra.in
             </a>
 
             {/* Social Icons */}
             <div className="flex items-center gap-4 mt-6">
               <a
-                href="https://x.com/nagaravaani"
+                href="https://x.com/raithamithra"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-charcoal/70 dark:text-gray-500 hover:text-charcoal dark:hover:text-white transition-colors"

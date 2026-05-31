@@ -1,19 +1,44 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowRight, CheckCircle, Clock, Shield } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
 import { t } from '@/lib/translations';
+import { getStats } from '@/lib/api';
 
 export function HeroSection() {
-  const { lang } = useApp();
+  const { lang, isAuthenticated, openLogin } = useApp();
+  const navigate = useNavigate();
   const tr = t[lang];
+  const [_stats, setStats] = useState<any>(null);
+  const [selectedMandi, setSelectedMandi] = useState('Mandya APMC');
+
+  useEffect(() => {
+    getStats().then(res => setStats(res.data)).catch(console.error);
+  }, []);
+
+  const mandis = [
+    { name: 'Mandya APMC', kn: 'ಮಂಡ್ಯ ಎಪಿಎಂಸಿ', hi: 'मंड्या APMC' },
+    { name: 'Maddur Market', kn: 'ಮದ್ದೂರು ಮಾರುಕಟ್ಟೆ', hi: 'मद्दूर मार्केट' },
+    { name: 'Mysore APMC', kn: 'ಮೈಸೂರು ಎಪಿಎಂಸಿ', hi: 'मैसूर APMC' },
+  ];
+
+  const mandiPrices: Record<string, { paddy: string; ragi: string; maize: string; trend: string; trendKn: string; trendHi: string }> = {
+    'Mandya APMC': { paddy: '₹2,450/qtl', ragi: '₹3,200/qtl', maize: '₹1,950/qtl', trend: '↑ 4.2% this week', trendKn: '↑ ಈ ವಾರ 4.2% ಹೆಚ್ಚಳ', trendHi: '↑ इस सप्ताह 4.2% बढ़त' },
+    'Maddur Market': { paddy: '₹2,420/qtl', ragi: '₹3,250/qtl', maize: '₹1,980/qtl', trend: '↑ 3.8% this week', trendKn: '↑ ಈ ವಾರ 3.8% ಹೆಚ್ಚಳ', trendHi: '↑ इस सप्ताह 3.8% बढ़त' },
+    'Mysore APMC': { paddy: '₹2,500/qtl', ragi: '₹3,180/qtl', maize: '₹1,960/qtl', trend: '↑ 4.5% this week', trendKn: '↑ ಈ ವಾರ 4.5% ಹೆಚ್ಚಳ', trendHi: '↑ इस सप्ताह 4.5% बढ़त' },
+  };
+
+  const getMandiName = (item?: { name: string; kn: string; hi: string }) => (
+    lang === 'kn' ? item?.kn : lang === 'hi' ? item?.hi : item?.name
+  );
 
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden pt-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full">
         <div className="flex flex-col md:flex-row items-center justify-between gap-12 lg:gap-8">
           
-          {/* ── Left side text block (Restored to normal left-alignment) ── */}
+          {/* ── Left side text block ── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -21,119 +46,151 @@ export function HeroSection() {
             className="md:w-[45%] mt-10 md:mt-0 text-left"
           >
             <h1 className="font-serif text-5xl sm:text-6xl lg:text-[76px] leading-[1.05] tracking-[-0.02em] text-charcoal mb-6">
-              {lang === 'kn' ? (
-                <>ನಿಮ್ಮ <span className="text-red-600">ನಗರ.</span></>
-              ) : (
-                <>Your <span className="text-red-600">City.</span></>
-              )}<br />
-              {lang === 'kn' ? (
-                <>ನಿಮ್ಮ <span className="text-red-600">ಧ್ವನಿ.</span></>
-              ) : (
-                <>Your <span className="text-red-600">Voice.</span></>
-              )}<br />
-              {lang === 'kn' ? (
-                <>ನಿಮ್ಮ <span className="text-red-600">ಸಮಾಧಾನ.</span></>
-              ) : (
-                <>Your <span className="text-red-600">Fix.</span></>
-              )}
+              {tr.heroLine1.replace('.', '')} <span className="text-red-600">.</span><br />
+              {tr.heroLine2.replace('.', '')} <span className="text-red-600">.</span><br />
+              {tr.heroLine3.replace('.', '')} <span className="text-red-600">.</span>
             </h1>
             <p className="text-lg text-stone leading-relaxed mb-8 max-w-md">
               {tr.heroSubtitle}
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link to="/raise"
+              <button
+                onClick={() => isAuthenticated ? navigate('/map') : openLogin()}
                 className="inline-flex items-center gap-2 px-7 py-3.5 bg-charcoal text-white text-sm font-medium rounded-full hover:bg-charcoal/90 transition-all hover:scale-[1.02] shadow-sm"
               >
-                {tr.heroCTA1}
+                {isAuthenticated
+                  ? tr.heroCTA1
+                  : lang === 'kn'
+                  ? 'ಲಾಗಿನ್'
+                  : lang === 'hi'
+                  ? 'लॉगिन'
+                  : 'Login'}
                 <ArrowRight className="w-4 h-4" />
-              </Link>
-              <a href="#map"
+              </button>
+              <Link to={isAuthenticated ? '/raise' : '#'}
+                onClick={(event) => {
+                  if (!isAuthenticated) {
+                    event.preventDefault();
+                    openLogin();
+                  }
+                }}
                 className="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-charcoal text-sm font-medium rounded-full border border-border hover:bg-transparent transition-all hover:scale-[1.02]"
               >
                 {tr.heroCTA2}
-              </a>
+              </Link>
             </div>
           </motion.div>
 
-          {/* ── Right side beautifully arranged dynamic collage ── */}
-          <div className="md:w-[55%] relative h-[450px] sm:h-[550px] md:h-[700px] w-full flex items-center justify-center pointer-events-none mt-4 md:mt-0">
-            
-            {/* Center dominant image — Traffic Police */}
+          {/* ── Right side beautifully arranged dashboard widget ── */}
+          <div className="md:w-[55%] relative w-full flex items-center justify-center mt-8 md:mt-0">
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 0.95 }}
-              transition={{ duration: 1, ease: 'easeOut' }}
-              className="absolute z-20 w-[45%] md:w-[40%] top-[25%]"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8 }}
+              className="w-full max-w-[460px] bg-white/70 dark:bg-[#1a1a1a]/70 backdrop-blur-md rounded-3xl border border-border p-6 shadow-xl relative overflow-hidden"
             >
-              <motion.img 
-                src="/traffic-police-scribble-t.png" alt="Traffic Police" 
-                animate={{ y: [0, -12, 0] }} 
-                transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }} 
-                className="w-full drop-shadow-2xl mix-blend-multiply dark:mix-blend-normal" 
-              />
-            </motion.div>
+              {/* Decorative gradient lights */}
+              <div className="absolute -top-12 -right-12 w-32 h-32 bg-red-500/10 rounded-full blur-2xl" />
+              <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl" />
 
-            {/* Top Left overlapping — Plumber */}
-            <motion.div
-              initial={{ x: -40, opacity: 0, rotate: -10 }}
-              animate={{ x: 0, opacity: 0.85, rotate: -5 }}
-              transition={{ duration: 1, delay: 0.2 }}
-              className="absolute z-10 w-[35%] md:w-[32%] top-[5%] left-[5%] md:left-[10%]"
-            >
-              <motion.img 
-                src="/plumber-scribble-t.png" alt="Plumber" 
-                animate={{ y: [0, -8, 0] }} 
-                transition={{ repeat: Infinity, duration: 4.5, delay: 0.5, ease: 'easeInOut' }} 
-                className="w-full drop-shadow-xl mix-blend-multiply dark:mix-blend-normal" 
-              />
-            </motion.div>
+              {/* Header */}
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <Shield className="w-5 h-5 text-red-600" />
+                  <span className="font-serif font-bold text-charcoal text-sm">
+                    {lang === 'kn' ? 'ಮಂಡ್ಯ ಮಂಡಿ ಕನ್ಸೋಲ್' : lang === 'hi' ? 'मंड्या मंडी कंसोल' : 'Mandya Mandi Console'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 bg-green-500 rounded-full animate-ping" />
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-stone">
+                    {lang === 'kn' ? 'ಲೈವ್ ಮಾಹಿತಿ' : lang === 'hi' ? 'लाइव प्लेटफॉर्म' : 'Live Platform'}
+                  </span>
+                </div>
+              </div>
 
-            {/* Top Right overlapping — Electric Lineman */}
-            <motion.div
-              initial={{ x: 40, opacity: 0, rotate: 10 }}
-              animate={{ x: 0, opacity: 0.85, rotate: 5 }}
-              transition={{ duration: 1, delay: 0.3 }}
-              className="absolute z-10 w-[38%] md:w-[35%] top-[10%] right-[0%] md:right-[5%]"
-            >
-              <motion.img 
-                src="/electric-lineman-t.png" alt="Lineman" 
-                animate={{ y: [0, -10, 0] }} 
-                transition={{ repeat: Infinity, duration: 5, delay: 1, ease: 'easeInOut' }} 
-                className="w-full drop-shadow-xl mix-blend-multiply dark:mix-blend-normal" 
-              />
-            </motion.div>
+              {/* Stats Grid */}
+              <div className="grid grid-cols-2 gap-3 mb-6">
+                <div className="bg-cream p-4 rounded-2xl border border-border flex flex-col justify-between">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-stone">
+                      {lang === 'kn' ? 'ಮಾರುಕಟ್ಟೆ ಆರೋಗ್ಯ ಸೂಚ್ಯಂಕ' : lang === 'hi' ? 'बाजार स्वास्थ्य सूचकांक' : 'Market Health Index'}
+                    </span>
+                    <CheckCircle className="w-4 h-4 text-green-600" />
+                  </div>
+                  <span className="text-2xl font-bold text-charcoal">
+                    92%
+                  </span>
+                </div>
+                <div className="bg-cream p-4 rounded-2xl border border-border flex flex-col justify-between">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-stone">
+                      {lang === 'kn' ? 'ಸರಾಸರಿ ಬೆಲೆ ಪ್ರವೃತ್ತಿ' : lang === 'hi' ? 'औसत भाव रुझान' : 'Avg Price Trend'}
+                    </span>
+                    <Clock className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <span className="text-2xl font-bold text-charcoal">
+                    ↑ 4.2%
+                  </span>
+                </div>
+              </div>
 
-            {/* Bottom Left overlapping — Street Cleaner */}
-            <motion.div
-              initial={{ x: -40, opacity: 0, rotate: 5 }}
-              animate={{ x: 0, opacity: 0.95, rotate: 0 }}
-              transition={{ duration: 1, delay: 0.4 }}
-              className="absolute z-30 w-[35%] md:w-[32%] bottom-[15%] md:bottom-[20%] left-[10%] md:left-[15%]"
-            >
-              <motion.img 
-                src="/street-cleaner-t.png" alt="Cleaner" 
-                animate={{ y: [0, -8, 0] }} 
-                transition={{ repeat: Infinity, duration: 4.8, delay: 1.5, ease: 'easeInOut' }} 
-                className="w-full drop-shadow-2xl mix-blend-multiply dark:mix-blend-normal" 
-              />
-            </motion.div>
+              {/* Mandi Items list and detailed pricing */}
+              <div>
+                <h4 className="text-xs font-bold text-stone uppercase tracking-wider mb-3">
+                  {lang === 'kn' ? 'ಸ್ಥಳೀಯ ಎಪಿಎಂಸಿ ಮಂಡಿಗಳು' : lang === 'hi' ? 'क्षेत्रीय APMC मंडियां' : 'Regional APMC Mandis'}
+                </h4>
+                <div className="space-y-2">
+                  {mandis.map((item, _idx) => {
+                    const isSelected = selectedMandi === item.name;
+                    return (
+                      <motion.button
+                        key={item.name}
+                        onClick={() => setSelectedMandi(item.name)}
+                        className={`w-full flex items-center justify-between p-2.5 rounded-xl border transition-all text-left ${
+                          isSelected 
+                            ? 'bg-charcoal text-white border-charcoal' 
+                            : 'bg-cream text-charcoal border-border hover:shadow-sm'
+                        }`}
+                      >
+                        <span className="text-xs font-semibold">{getMandiName(item)}</span>
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${
+                          isSelected ? 'bg-white/20 border-white/30 text-white' : 'bg-white border-border text-stone'
+                        }`}>
+                          {isSelected ? (lang === 'kn' ? 'ಆಯ್ಕೆಯಾಗಿದೆ' : lang === 'hi' ? 'चयनित' : 'Selected') : (lang === 'kn' ? 'ನೋಡಿ' : lang === 'hi' ? 'देखें' : 'View')}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
 
-            {/* Bottom Right overlapping — Road Worker */}
-            <motion.div
-              initial={{ x: 40, opacity: 0, rotate: -5 }}
-              animate={{ x: 0, opacity: 0.95, rotate: -8 }}
-              transition={{ duration: 1, delay: 0.5 }}
-              className="absolute z-30 w-[38%] md:w-[35%] bottom-[10%] md:bottom-[15%] right-[5%] md:right-[15%]"
-            >
-              <motion.img 
-                src="/road-worker-t.png" alt="Worker" 
-                animate={{ y: [0, -10, 0] }} 
-                transition={{ repeat: Infinity, duration: 5.2, delay: 0.2, ease: 'easeInOut' }} 
-                className="w-full drop-shadow-2xl mix-blend-multiply dark:mix-blend-normal" 
-              />
+                <div className="mt-4 pt-4 border-t border-border">
+                  <h5 className="text-[11px] font-bold text-stone uppercase tracking-wider mb-2">
+                    {lang === 'kn' ? 'ಸರಕು ಬೆಲೆಗಳು' : lang === 'hi' ? 'फसल भाव' : 'Commodity Prices'} - {getMandiName(mandis.find(m => m.name === selectedMandi))}
+                  </h5>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="bg-cream/50 p-2.5 rounded-xl border border-border text-center">
+                      <p className="text-[10px] text-stone font-medium">{lang === 'kn' ? 'ಭತ್ತ' : lang === 'hi' ? 'धान' : 'Paddy'}</p>
+                      <p className="text-xs font-bold text-charcoal mt-1">{mandiPrices[selectedMandi].paddy}</p>
+                    </div>
+                    <div className="bg-cream/50 p-2.5 rounded-xl border border-border text-center">
+                      <p className="text-[10px] text-stone font-medium">{lang === 'kn' ? 'ರಾಗಿ' : lang === 'hi' ? 'रागी' : 'Ragi'}</p>
+                      <p className="text-xs font-bold text-charcoal mt-1">{mandiPrices[selectedMandi].ragi}</p>
+                    </div>
+                    <div className="bg-cream/50 p-2.5 rounded-xl border border-border text-center">
+                      <p className="text-[10px] text-stone font-medium">{lang === 'kn' ? 'ಜೋಳ' : lang === 'hi' ? 'मक्का' : 'Maize'}</p>
+                      <p className="text-xs font-bold text-charcoal mt-1">{mandiPrices[selectedMandi].maize}</p>
+                    </div>
+                  </div>
+                  <p className="text-[10px] text-green-600 font-semibold mt-2.5 text-right flex items-center justify-end gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                    {lang === 'kn' ? mandiPrices[selectedMandi].trendKn : lang === 'hi' ? mandiPrices[selectedMandi].trendHi : mandiPrices[selectedMandi].trend}
+                  </p>
+                </div>
+              </div>
             </motion.div>
-
           </div>
+
         </div>
       </div>
     </section>

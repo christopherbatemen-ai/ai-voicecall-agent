@@ -1,5 +1,8 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
+import { useEffect, type ReactNode } from 'react';
 import { Navbar } from '@/components/Navbar';
+import { FloatingAIShortcut } from '@/components/FloatingAIShortcut';
+import { LoginModal } from '@/components/LoginModal';
 import { HeroSection } from '@/sections/HeroSection';
 import { TrustedBySection } from '@/sections/TrustedBySection';
 import { FeaturesSection } from '@/sections/FeaturesSection';
@@ -12,9 +15,10 @@ import ComplaintPortal from '@/pages/ComplaintPortal';
 import CommunityFeed from '@/pages/CommunityFeed';
 import DepartmentDirectory from '@/pages/DepartmentDirectory';
 import AIHelpDesk from '@/pages/AIHelpDesk';
+import MyCropPage from '@/pages/MyCropPage';
 import CitizenDashboard from '@/pages/CitizenDashboard';
 import AdminDashboard from '@/pages/AdminDashboard';
-import { AppProvider } from '@/context/AppContext';
+import { AppProvider, useApp } from '@/context/AppContext';
 import { MapContainer, TileLayer } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -89,21 +93,38 @@ function LandingPage() {
   );
 }
 
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { isAuthenticated, openLogin } = useApp();
+
+  useEffect(() => {
+    if (!isAuthenticated) openLogin();
+  }, [isAuthenticated, openLogin]);
+
+  if (!isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+}
+
 function App() {
   return (
     <AppProvider>
       <BrowserRouter>
         <div className="min-h-screen bg-cream dark:bg-gray-950 transition-colors duration-300">
           <Navbar />
+          <FloatingAIShortcut />
+          <LoginModal />
           <Routes>
             <Route path="/"             element={<LandingPage />} />
-            <Route path="/map"          element={<MapPage />} />
-            <Route path="/raise"        element={<ComplaintPortal />} />
-            <Route path="/feed"         element={<CommunityFeed />} />
-            <Route path="/departments"  element={<DepartmentDirectory />} />
-            <Route path="/ai"           element={<AIHelpDesk />} />
-            <Route path="/profile"      element={<CitizenDashboard />} />
-            <Route path="/admin"        element={<AdminDashboard />} />
+            <Route path="/map"          element={<ProtectedRoute><MapPage /></ProtectedRoute>} />
+            <Route path="/raise"        element={<ProtectedRoute><ComplaintPortal /></ProtectedRoute>} />
+            <Route path="/my-crop"      element={<ProtectedRoute><MyCropPage /></ProtectedRoute>} />
+            <Route path="/feed"         element={<ProtectedRoute><CommunityFeed /></ProtectedRoute>} />
+            <Route path="/departments"  element={<ProtectedRoute><DepartmentDirectory /></ProtectedRoute>} />
+            <Route path="/ai"           element={<ProtectedRoute><AIHelpDesk /></ProtectedRoute>} />
+            <Route path="/profile"      element={<ProtectedRoute><CitizenDashboard /></ProtectedRoute>} />
+            <Route path="/admin"        element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
           </Routes>
           <Footer />
         </div>

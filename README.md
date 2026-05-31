@@ -1,83 +1,108 @@
+# Raithamithra KisaanVani
 
+Raithamithra KisaanVani is a farmer-first digital assistance platform for Mandya, Karnataka. It combines a React web app with a WhatsApp and voice-ready backend so farmers can check crop guidance, mandi prices, subsidies, weather advisories, complaint status, and department support in English, Kannada, and Hindi.
 
----
+## What Is Included
 
-##  Features
+- Farmer web portal built with React 19, Vite, TypeScript, Tailwind CSS, Framer Motion, Radix UI, Leaflet maps, and Recharts.
+- Local mock data layer for demos, dashboards, crop issues, departments, community feed, and complaint flows.
+- WhatsApp backend built with Express and Twilio webhook support.
+- Optional local AI through Ollama using `gemma2:2b`, with structured fallback answers when Ollama is unavailable.
+- Netlify-ready frontend configuration through `netlify.toml`.
+- Client roadmap in `ROADMAP.md`.
 
-- **Premium UI/UX**: Built with Framer Motion and Radix UI for smooth, glassmorphic interactions.
-- **Real-time Agents**: Advanced agentic workflows integrated with a custom inspection plugin.
-- **Multi-Channel Communication**: Support for WhatsApp integration via `whatsapp-web.js` and Twilio.
-- **Dynamic Dashboards**: Interactive charts using Recharts and geographic mapping with Leaflet.
-- **Secure Backend**: Express.js server with Supabase for cloud storage and SQLite for local caching.
-- **Automated Workflows**: File upload handling with Multer and unique ID generation with UUID.
+## One-Command Setup
 
----
+Use Node.js 20 or newer. From the project root:
 
-##  Technology Stack
+```bash
+npm install
+```
 
-### Frontend
-- **Framework**: [React 19](https://react.dev/) + [Vite](https://vitejs.dev/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) + [Framer Motion](https://www.framer.com/motion/)
-- **Components**: [Radix UI](https://www.radix-ui.com/) + [Lucide Icons](https://lucide.dev/)
-- **State/Data**: Supabase JS, React Hook Form, Zod
+The root `postinstall` script automatically installs dependencies for both:
 
-### Backend
-- **Runtime**: [Node.js](https://nodejs.org/) (ES Modules)
-- **Framework**: Express.js
-- **Database**: Supabase + Better-SQLite3
-- **Integrations**: WhatsApp-Web.js, Twilio, Multer
+- `app/`
+- `whatsapp-backend/`
 
----
+This is intended for Antigravity or any agentic IDE import flow: when the project is opened and dependencies are installed from the root, the essential packages are downloaded for the full project.
 
-## Getting Started
+## Run Locally
 
-### Prerequisites
-- Node.js (v18+)
-- npm or yarn
+Start the web app:
 
-### Installation
+```bash
+npm run dev
+```
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/christopherbatemen-ai/puttanaiha-foundation.git
-   cd puttanaiha-foundation
-   ```
+The Vite app runs at `http://localhost:5173`.
 
-2. **Setup Frontend**:
-   ```bash
-   cd app
-   npm install
-   npm run dev
-   ```
+Start the WhatsApp backend in another terminal:
 
-3. **Setup Backend**:
-   ```bash
-   cd ../backend
-   npm install
-   npm run dev
-   ```
+```bash
+npm run backend
+```
 
----
+The backend runs on `http://localhost:5005` when `PORT=5005` is set in `whatsapp-backend/.env`.
+
+## WhatsApp Backend Setup
+
+1. Copy `whatsapp-backend/.env.example` to `whatsapp-backend/.env`.
+2. Add Twilio credentials if using the Twilio sandbox.
+3. Install and run Ollama if AI responses are required:
+
+```bash
+ollama pull gemma2:2b
+ollama serve
+```
+
+4. Start the backend:
+
+```bash
+npm run backend
+```
+
+5. Expose the backend for Twilio webhook testing:
+
+```bash
+ngrok http 5005
+```
+
+6. In Twilio WhatsApp Sandbox settings, set the incoming message webhook to:
+
+```text
+https://YOUR-NGROK-URL/api/whatsapp/webhook
+```
+
+See `whatsapp-backend/TWILIO_SETUP.md` for the full walkthrough.
 
 ## Project Structure
 
 ```text
 .
-├── app/                # React Frontend (Vite)
-│   ├── src/            # Source code
-│   └── public/         # Static assets
-├── backend/            # Node.js Express Server
-│   ├── uploads/        # File upload storage
-│   └── server.js       # Main entry point
-└── README.md           # Project documentation
+├── app/                 # React/Vite frontend
+│   ├── src/components/  # Shared UI and app navigation
+│   ├── src/pages/       # Portal, map, feed, dashboard, AI helpdesk
+│   ├── src/sections/    # Landing and product sections
+│   └── src/lib/         # Local data API, translations, utilities
+├── whatsapp-backend/    # Express + Twilio + Ollama backend
+├── ROADMAP.md           # Client-facing delivery roadmap
+├── GEMINI.md            # Agent/AI development context
+├── netlify.toml         # Frontend deployment config
+└── package.json         # Root setup and orchestration scripts
 ```
 
----
+## Client Handoff Notes
 
-## License
+- The frontend currently uses local browser storage and seeded demo data, which makes demos reliable without a production database.
+- The WhatsApp backend can answer from fallback knowledge immediately and can use Ollama when available.
+- Production readiness work is listed in `ROADMAP.md`, including persistent database integration, authentication, department workflows, deployment hardening, and live data integrations.
 
-This project is licensed under the ISC License.
+## Useful Commands
 
----
-
-Built for the **Puttanaiha Foundation** team.
+```bash
+npm run setup     # Install frontend and WhatsApp backend dependencies
+npm run dev       # Start frontend
+npm run backend   # Start WhatsApp backend
+npm run build     # Build frontend
+npm run lint      # Run frontend linting
+```

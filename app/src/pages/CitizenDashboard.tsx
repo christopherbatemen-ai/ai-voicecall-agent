@@ -82,7 +82,7 @@ export default function CitizenDashboard() {
                 <h2 className="font-serif text-xl text-charcoal dark:text-white">{profile.name}</h2>
                 <span className="text-xs bg-cream dark:bg-[#2c2c2e] text-stone dark:text-gray-400 px-2 py-0.5 rounded-full">{profile.badge}</span>
               </div>
-              <p className="text-sm text-stone dark:text-gray-400 mb-3">{contributions} total civic contributions</p>
+              <p className="text-sm text-stone dark:text-gray-400 mb-3">{contributions} total farm contributions</p>
               {/* Points progress */}
               <div>
                 <div className="flex justify-between text-xs text-stone dark:text-gray-400 mb-1">

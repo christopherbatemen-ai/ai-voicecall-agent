@@ -28,9 +28,9 @@ export function TrustedBySection() {
   const { lang } = useApp();
 
   const stats = [
-    { value: '12,450+', label: lang === 'kn' ? 'ಒಟ್ಟು ದೂರುಗಳು' : 'Total Complaints Raised', id: 'complaints' },
-    { value: '94%',     label: lang === 'kn' ? 'ಪರಿಹಾರ ಶೇಕಡಾ' : 'Resolution Percentage', id: 'resolution' },
-    { value: '24 Hours',label: lang === 'kn' ? '​ಸರಾಸರಿ ಪರಿಹಾರ ಸಮಯ' : 'Average Resolution Time', id: 'time' },
+    { value: '48',      label: lang === 'kn' ? 'ಟ್ರ್ಯಾಕ್ ಮಾಡಿದ ಎಪಿಎಂಸಿ ಮಂಡಿಗಳು' : lang === 'hi' ? 'ट्रैक की गई APMC मंडियां' : 'Tracked APMC Mandis', id: 'mandis' },
+    { value: '127',     label: lang === 'kn' ? 'ಸಕ್ರಿಯ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು' : lang === 'hi' ? 'सक्रिय सरकारी योजनाएं' : 'Active Govt Schemes', id: 'schemes' },
+    { value: '2,340+',  label: lang === 'kn' ? 'ಪರಿಶೀಲಿಸಿದ ಪ್ರಾದೇಶಿಕ ಖರೀದಿದಾರರು' : lang === 'hi' ? 'सत्यापित क्षेत्रीय खरीदार' : 'Verified Regional Buyers', id: 'buyers' },
   ];
 
   return (
@@ -41,7 +41,7 @@ export function TrustedBySection() {
           viewport={{ once: true, margin: '-100px' }} transition={{ duration: 0.5 }}
           className="text-center text-sm font-medium text-stone uppercase tracking-wider mb-8"
         >
-          {lang === 'kn' ? 'ಮಂಡ್ಯ ನಗರ ಮೂಲಸೌಕರ್ಯ ಮೆಟ್ರಿಕ್ಸ್' : 'Mandya City Infrastructure Metrics'}
+          {lang === 'kn' ? 'ಕರ್ನಾಟಕ ಕೃಷಿ ಮಾಹಿತಿ ಮೆಟ್ರಿಕ್ಸ್' : lang === 'hi' ? 'कर्नाटक कृषि सूचना मेट्रिक्स' : 'Karnataka Agricultural Intelligence Metrics'}
         </motion.p>
 
         <motion.div
